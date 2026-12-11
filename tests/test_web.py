@@ -54,6 +54,17 @@ def test_home_shows_logo(client: TestClient) -> None:
     assert logo.headers["content-type"].startswith("image/png")
 
 
+def test_home_has_progressive_loading_feedback(client: TestClient) -> None:
+    home = client.get("/")
+    assert 'data-loading="Searching tournaments…"' in home.text
+    assert '<dialog class="request-loading"' in home.text
+    assert 'aria-labelledby="request-loading-title"' in home.text
+    assert 'id="request-loading-hint" role="status" hidden' in home.text
+    assert '/static/loading.js' in home.text
+    script = client.get("/static/loading.js")
+    assert script.status_code == 200
+
+
 @respx.mock
 def test_search_trick_lists_trick_or_retreat(client: TestClient) -> None:
     respx.get(f"{API}/v1/tournaments").mock(
@@ -65,6 +76,9 @@ def test_search_trick_lists_trick_or_retreat(client: TestClient) -> None:
     assert "Edison" in response.text or "NJ Convention" in response.text
     assert "strip" not in response.text.lower()
     assert "fencing now" not in response.text.lower()
+    assert 'data-loading="Loading tournament…"' in response.text
+    assert 'data-loading-detail="Trick or Retreat' in response.text
+    assert 'data-loading-long' in response.text
 
 
 def _mock_upstream_load(results_for: dict[str, dict] | None = None) -> dict:
@@ -101,6 +115,11 @@ def test_load_trick_shows_club_fencer(client: TestClient) -> None:
     assert "Saturday" in load.text
     assert "Cadet Men’s Foil" in load.text or "Cadet Men's Foil" in load.text
     assert "Other events" in load.text
+    assert 'data-loading="Updating start list…"' in load.text
+    assert 'data-loading-detail="Trick or Retreat' in load.text
+    assert '/static/loading.js' in load.text
+    home = client.get("/")
+    assert 'class="saved-open" data-loading="Loading tournament…"' in home.text
     assert "fencing now" not in load.text.lower()
     assert "Data as of Aug 19," in load.text  # when fencing-api read the sites (fixtures: 2026-08-19 12:00Z)
     event_page = client.get("/schedule/events/72823")
@@ -515,6 +534,9 @@ def test_slow_first_open_shows_a_self_refreshing_loading_page(client: TestClient
     page = client.get(opened.headers["location"])
     assert page.status_code == 200
     assert 'http-equiv="refresh"' in page.text and "Loading the start list" in page.text
+    assert 'class="loading-spinner" aria-hidden="true"' in page.text
+    assert 'role="status"' in page.text
+    assert "Large tournaments can take a minute or two." in page.text
     # fencing-api finishes: the next automatic reload opens the schedule.
     entries.mock(return_value=httpx.Response(200, json=_api("trick_usfa_entries.json")))
     for event_id in ("72823", "72806", "72829", "99999"):

@@ -710,6 +710,50 @@ a.event-name:hover { text-decoration: underline; text-decoration-color: var(--go
   .brand { align-items: center; }
 }
 
+/* ---- API request feedback ---- */
+.request-loading,
+.loading-panel {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--gray);
+  border-top: 3px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.request-loading {
+  width: min(24rem, calc(100% - 36px));
+  max-height: calc(100dvh - 36px);
+  margin: auto;
+  box-shadow: var(--shadow-lg);
+}
+.request-loading:not([open]) { display: none; }
+.request-loading::backdrop { background: rgba(10, 22, 40, .48); }
+.loading-panel { max-width: 24rem; margin: 12px auto; }
+.loading-spinner {
+  display: block;
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 16px;
+  border: 3px solid var(--gray);
+  border-top-color: var(--gold-dark);
+  border-right-color: var(--gold-dark);
+  border-radius: 50%;
+  animation: loading-spin .85s linear infinite;
+}
+.request-loading h2,
+.loading-panel h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+.loading-detail { margin: 8px 0 0; font-size: .95rem; color: var(--text-soft); }
+.loading-hint { margin: 14px 0 0; font-size: .88rem; color: var(--muted); }
+.loading-hint[hidden], .loading-detail[hidden] { display: none; }
+@keyframes loading-spin { to { transform: rotate(360deg); } }
+
 /* ---- Reduced motion ---- */
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

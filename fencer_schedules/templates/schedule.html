@@ -28,7 +28,7 @@
             <path d="M5 15v4h14v-4"/>
           </svg>
         </a>
-        <form action="/schedule/refresh" method="post">
+        <form action="/schedule/refresh" method="post" data-loading="Updating start list…" data-loading-detail="{{ tournament.name }}" data-loading-long>
           <button class="icon-btn" type="submit" title="Refresh" aria-label="Refresh">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20 12a8 8 0 1 1-2.2-5.5"/>
@@ -175,5 +175,6 @@
     {% endif %}
     </div>
   </main>
+  {% include "_request_loading.html" %}
 </body>
 </html>

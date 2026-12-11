@@ -43,7 +43,7 @@
       </button>
     </form>
   {% endif %}
-  <form class="search" action="/search" method="get" role="search">
+  <form class="search" action="/search" method="get" role="search" data-loading="Searching tournaments…">
       <input type="search" name="q" value="{{ q }}" placeholder="Trick or Retreat" aria-label="Search tournaments">
       <button class="btn-gold" type="submit">Search</button>
     </form>
@@ -53,7 +53,7 @@
         <h2 class="section-label">Matches for “{{ q }}”</h2>
         <div class="results">
         {% for t in hits %}
-          <form action="/tournaments/{{ t.askfred_id }}/open" method="post">
+          <form action="/tournaments/{{ t.askfred_id }}/open" method="post" data-loading="Loading tournament…" data-loading-detail="{{ t.name }}" data-loading-long>
             <button class="hit" type="submit">
               <strong>{{ t.name }}</strong>
               <span class="muted">{{ t.start_date|span(t.end_date) }} · {{ t.venue or "—" }}</span>
@@ -79,7 +79,7 @@
       <h2 class="section-label">Saved tournaments</h2>
       {% for t in loaded %}
         <div class="saved-row">
-          <form action="/tournaments/{{ t.askfred_id }}/open" method="post" class="saved-open">
+          <form action="/tournaments/{{ t.askfred_id }}/open" method="post" class="saved-open" data-loading="Loading tournament…" data-loading-detail="{{ t.name }}" data-loading-long>
             <button class="btn-ghost" type="submit">
               <div class="name">{{ t.name }}</div>
               <div class="muted">{{ t.start_date|span(t.end_date) }}{% if current and t.askfred_id == current.askfred_id %} · open{% endif %}</div>
@@ -98,5 +98,6 @@
     {% endif %}
     </div>
   </main>
+  {% include "_request_loading.html" %}
 </body>
 </html>
